@@ -1,0 +1,2 @@
+[console_scripts]
+nse-options = nse_options.cli:main

@@ -1,0 +1,24 @@
+{
+  "config": {
+    "symbols": [
+      "NIFTY"
+    ],
+    "start_date": "2025-06-05",
+    "end_date": "2025-08-27",
+    "frequency": "weekly",
+    "strike_range_percent": 10,
+    "strike_interval": 100,
+    "analysis_dates": []
+  },
+  "symbol_results": {
+    "NIFTY": {
+      "symbol": "NIFTY",
+      "comparison_data": "Empty DataFrame\nColumns: []\nIndex: []",
+      "summary_stats": {},
+      "error_analysis": {}
+    }
+  },
+  "aggregate_patterns": {},
+  "calibration_insights": {},
+  "performance_metrics": {}
+}

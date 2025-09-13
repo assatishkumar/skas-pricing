@@ -1,0 +1,26 @@
+# Include package metadata and documentation
+include README.md
+include LICENSE
+include CHANGELOG.md
+include pyproject.toml
+include requirements.txt
+
+# Include type information
+recursive-include nse_options *.py
+include nse_options/py.typed
+
+# Include examples and tests in source distribution
+recursive-include examples *.py
+recursive-include tests *.py
+
+# Exclude development and build artifacts
+exclude .gitignore
+recursive-exclude * __pycache__
+recursive-exclude * *.py[co]
+recursive-exclude * .pytest_cache
+recursive-exclude * .mypy_cache
+exclude venv
+exclude .venv
+exclude build
+exclude dist
+exclude *.egg-info

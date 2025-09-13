@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Option Pricing Analysis Report</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .report-meta {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .report-meta span {
+            margin: 0 15px;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .performance-card .metric-value { color: #28a745; }
+        .observations-card .metric-value { color: #007bff; }
+        .error-card .metric-value { color: #ffc107; }
+        .bias-card .metric-value { color: #dc3545; }
+        .rmse-card .metric-value { color: #6f42c1; }
+        .correlation-card .metric-value { color: #20c997; }
+        
+        .metric-label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .section {
+            background: white;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .findings-list, .priority-list, .weaknesses-list, .strengths-list {
+            list-style: none;
+        }
+        
+        .findings-list li, .priority-list li, .weaknesses-list li, .strengths-list li {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .priority-list li { border-left-color: #dc3545; }
+        .weaknesses-list li { border-left-color: #ffc107; }
+        .strengths-list li { border-left-color: #28a745; }
+        
+        .charts-container, .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .chart, .chart-large {
+            min-height: 400px;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .chart-large {
+            grid-column: 1 / -1;
+            min-height: 500px;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 20px;
+        }
+        
+        .tab-button {
+            padding: 15px 25px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .calibration-grid, .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .calibration-card, .insight-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .calibration-card h3, .insight-card h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .adjustment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .adjustment-table th,
+        .adjustment-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .adjustment-table th {
+            background: #e9ecef;
+            font-weight: 600;
+        }
+        
+        .positive { color: #28a745; }
+        .negative { color: #dc3545; }
+        
+        .implementation-guide {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #2196f3;
+        }
+        
+        .data-summary table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .data-summary th,
+        .data-summary td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .data-summary th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .priority-section {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        
+        .priority-section h2 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+        }
+        
+        .priority-section .priority-list li {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container, .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .tab-button {
+                flex: 1;
+                min-width: 150px;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📊 Comprehensive Option Pricing Analysis</h1>
+            <div class="report-meta">
+                <span>Generated on: 2025-09-03 11:13:36</span>
+                <span>Total Observations: 100</span>
+            </div>
+        </header>
+
+        <div class="summary-cards">
+            <div class="card performance-card">
+                <h3>Model Performance</h3>
+                <div class="metric-value">0.0/100</div>
+                <div class="metric-label">Overall Score</div>
+            </div>
+            <div class="card bias-card">
+                <h3>Overall Bias</h3>
+                <div class="metric-value">169.38%</div>
+                <div class="metric-label">Average Pricing Error</div>
+            </div>
+            <div class="card rmse-card">
+                <h3>RMSE</h3>
+                <div class="metric-value">₹39.59</div>
+                <div class="metric-label">Root Mean Square Error</div>
+            </div>
+            <div class="card correlation-card">
+                <h3>Correlation</h3>
+                <div class="metric-value">0.892</div>
+                <div class="metric-label">Theoretical vs Market</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📈 Interactive Visualizations</h2>
+            <div class="charts-grid">
+                <div id="scatter-plot" class="chart-large"></div>
+                <div id="error-distribution" class="chart"></div>
+                <div id="moneyness-bias" class="chart"></div>
+                <div id="time-decay-pattern" class="chart"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Key Insights</h2>
+            <div class="insights-grid">
+                <div class="insight-card findings-card">
+                    <h3>Key Findings</h3>
+                    <ul>
+                        <li>Systematic overpricing bias of 169.4%</li><li>Significant moneyness biases in: ATM</li>
+                    </ul>
+                </div>
+                <div class="insight-card priority-card">
+                    <h3>Priority Actions</h3>
+                    <ol>
+                        <li>Apply global adjustment: reduce all prices by 2.1%</li><li>Implement volatility smile modeling</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔧 Calibration Recommendations</h2>
+            <div class="calibration-recommendations">
+                <div class='calibration-grid'><div class='calibration-card'><h3>🚀 Priority Adjustments</h3><li><strong>1.</strong> Apply global adjustment: reduce all prices by 2.1%</li><li><strong>2.</strong> Implement volatility smile modeling</li></div><div class='calibration-card'><h3>📊 Detailed Adjustments</h3><table class='adjustment-table'><tr><th>Moneyness Category</th><th>Suggested Adjustment</th></tr><tr><td>Deep OTM</td><td class='negative'>-5.2%</td></tr><tr><td>ATM</td><td class='negative'>-0.5%</td></tr><tr><td>Deep ITM</td><td class='negative'>-3.1%</td></tr></table></div></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Data Summary</h2>
+            <div class="data-summary">
+                <table><tr><th>Metric</th><th>Value</th></tr><tr><td>Total Observations</td><td>100</td></tr><tr><td>Unique Symbols</td><td>2</td></tr><tr><td>Date Range</td><td>2024-01-01 to 2024-04-09</td></tr><tr><td>Avg Theoretical Price</td><td>₹40.49</td></tr><tr><td>Avg Market Price</td><td>₹40.27</td></tr><tr><td>Price Correlation</td><td>-0.069</td></tr></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        // Chart data
+        const chartData = {"scatter": {"theoretical": [21.718798723467593, 15.594367091199302, 29.542047445634864, 31.959449444713822, 72.88989368623267, 29.93766927787481, 59.05337652705937, 7.5939738987854355, 0.8290733787672835, 17.477144707969817, 9.235003908395306, 4.508811659948421, 53.49322115466201, 93.36773031657884, 19.991698751304614, 10.754547687509088, 59.7039199349194, 3.077024581220954, 4.502031356367425, 54.84986962575085, 35.040711563393124, 19.384744740024693, 42.05053753311486, 27.71773508285328, 96.68642968379748, 19.7258579733581, 12.597623880327545, 26.349004780373015, 27.617151604296808, 57.86930955412964, 19.74613359594241, 52.78077600502006, 23.76143675080098, 63.3046901327681, 38.57068866528867, 55.56083373153338, 28.25794563754505, 53.140677922650255, 89.91309368344753, 17.822907056346786, 36.78416574516622, 25.413481427406285, 87.78945382778394, 26.98175202969845, 18.019233960884673, 22.65169258107587, 35.92847853045304, 16.194849469821683, 28.9465003273991, 44.71605565291234, 36.53579770228802, 64.95125730927542, 30.419347665556657, 33.86150483567234, 48.1318524622679, 107.34419818031692, 16.37194268923385, 97.70873236435838, 4.492804961663865, 46.86911296691313, 29.818411204654097, 15.541871904342296, 60.972771455799666, 57.99689901133017, 25.56255598529482, 22.81382012105189, 27.398576061174516, 44.176123328704485, 40.054408335840286, 62.67805845374957, 98.00627888289976, 52.41624511752423, 57.03305103272874, 44.44545194137447, 75.17307347176728, 55.94200032880989, 62.47317030892971, 94.26870487060486, 46.80952903658049, 31.871132134967837, 53.38868044005754, 74.0872695135779, 55.04280271078245, 71.81915736464231, 19.930755180499443, 13.957473237865369, 23.648871539587255, 1.978530954629953, 43.30898735900264, 27.099238424502516, 76.90634060933135, 1.263269134075898, 86.64768029909806, 10.56398994287352, 2.8530744655495113, 15.260460170467825, 98.53840257207264, 38.7974458788099, 55.883065349614085, 34.48324786815939], "market": [41.97929199111381, 25.730078175887535, 34.13193416059904, 55.97550627741497, 98.74674518180323, 18.91863439133418, 90.36830078950524, 55.756145079191064, 37.20138329969267, 19.50157895325983, 78.2314605931097, 44.61929237543732, 10.186829282012802, 51.55124853837875, 76.38588757228558, 77.20511740271056, 23.111489387067657, 0.8994492494956305, 39.79766343396514, 141.22587744789743, 10.215619538917611, 22.853769417241484, 47.32354407540176, 32.36875890218722, 28.90272893174043, 95.12415977036244, 16.40124150789964, 38.0241705815859, 25.18820797226453, 14.248321076038046, 6.327055699038302, 53.43648181336929, 91.03044560760505, 67.3730336007911, 51.08293908207129, 40.142450727955705, 39.14520639847542, 78.65573988037576, 26.23752656512556, 4.1123490010877095, 7.125192522873443, 43.81237736378656, 76.76088899308284, 59.43927399913113, 31.986106275198757, 51.03045890702643, 33.41098518627484, 76.55353504140982, 78.21566634767146, 14.577151883297754, 18.75245348773999, 30.81950996696945, 8.25173441153299, 73.4767834624978, 21.034408544970535, 12.756725528577885, 13.634991312939064, 2.47626147969003, 89.95825997827536, 45.91972235510332, 62.33730794009106, 43.70564200367525, 79.25698599343075, 67.38913195218164, 33.4783958145728, 7.476582278462634, 17.953342148394427, 33.16974174816341, 30.947568112433895, 72.86986404737145, 14.095739328241407, 58.0631860643482, 26.763887604932165, 51.57990089763281, 22.82298284730128, 52.788071094837605, 24.42851542755986, 22.853982171770355, 23.180468845398444, 100.06471948457263, 55.72348624718172, 44.56206529443045, 11.48517838890431, 28.042488080409292, 6.631694668490908, 23.62343567649247, 15.511846115139823, 86.49099394095539, 9.936499259463508, 13.99762691670877, 1.3004622894887443, 17.07764891165132, 29.951344508552815, 38.92964648465826, 25.252698676959383, 12.700390395175305, 5.247131314384211, 61.904668804964075, 38.71765134771678, 54.75972587472667], "symbols": ["NIFTY", "ITC", "NIFTY", "NIFTY", "NIFTY", "ITC", "NIFTY", "NIFTY", "NIFTY", "ITC", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "ITC", "NIFTY", "ITC", "ITC", "ITC", "NIFTY", "ITC", "NIFTY", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "NIFTY", "NIFTY", "ITC", "ITC", "ITC", "NIFTY", "ITC", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "ITC", "ITC", "ITC", "ITC", "ITC", "NIFTY", "ITC", "ITC", "NIFTY", "ITC", "NIFTY", "ITC", "NIFTY", "ITC", "ITC", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "NIFTY", "ITC", "ITC", "NIFTY", "ITC", "ITC", "ITC", "ITC", "NIFTY", "ITC", "NIFTY", "ITC", "ITC", "ITC", "NIFTY", "ITC", "NIFTY", "ITC", "NIFTY", "ITC", "NIFTY", "NIFTY", "ITC", "NIFTY", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "ITC", "NIFTY"]}, "error_dist": [-48.26306568470704, -39.39246128753206, -13.447484966329895, -42.904581717720276, -26.185016476204215, 58.244346069650675, -34.65255403594196, -86.38002342522132, -97.77139099347917, -10.3808735187138, -88.19528123547691, -89.89492791142851, 425.1214060209749, 81.11633173553237, -73.82802061128629, -86.0701621222695, 158.33004067806866, 242.1009671136428, -88.68769930717797, -61.161601105302644, 243.01112556024026, -15.179223233956613, -11.142459097918131, -14.368866700723759, 234.52353205865722, -79.2630410392292, -23.191034811237234, -30.70459032409995, 9.643177611947861, 306.1482699982856, 212.09040247494232, -1.227075185524622, -73.89726416013957, -6.038533891956486, -24.49399083455258, 38.40917214563614, -27.812500591015908, -32.4389065521859, 242.6889095672546, 333.3996713710985, 416.25504331400055, -41.994744507035165, 14.367427187685278, -54.60618844353169, -43.665434592592646, -55.61142684931462, 7.534927001231856, -78.84506644786362, -62.99142910995496, 206.75440587366873, 94.83209344406295, 110.74720973463363, 268.64186543669206, -53.915368583118386, 128.82436822202231, 741.47141004047, 20.072996846705205, 3845.816431978308, -95.00567823038277, 2.0675007668122363, -52.16602675028744, -64.439666844305, -23.069530475391247, -13.937311060062422, -23.644621065840603, 205.13701677262844, 52.60989198952453, 33.18199358953553, 29.42667478853535, -13.986310701768787, 595.2900915707206, -9.725509965239908, 113.09703535826554, -13.831839208876348, 229.37444669138057, 5.9747006635382105, 155.7387103370534, 312.4826218996847, 101.9352125652655, -68.14948135653192, -4.189985164903896, 66.25636407125329, 379.25074253925936, 156.10836370406003, 200.53788928486412, -40.916836022482705, 52.45684726401171, -97.71244280533921, 335.857601637269, 93.59880489566798, 5813.769375009392, -92.60279245339196, 189.2947936756402, -72.86389449481214, -88.70190270732267, 20.157410092409865, 1777.9480952181364, -37.32710855615017, 44.33485349547052, -37.02808529931942], "moneyness_bias": {"categories": ["Deep OTM", "OTM", "ATM", "ITM", "Deep ITM"], "values": [NaN, 174.40871940219506, 174.47527056443798, 47.176234037331064, NaN]}};
+        
+        // Scatter Plot
+        if (chartData.scatter) {
+            const scatterTrace = {
+                x: chartData.scatter.theoretical,
+                y: chartData.scatter.market,
+                mode: 'markers',
+                type: 'scatter',
+                text: chartData.scatter.symbols,
+                marker: {
+                    size: 8,
+                    color: '#667eea',
+                    opacity: 0.6
+                },
+                name: 'Options'
+            };
+            
+            const perfectLine = {
+                x: [Math.min(...chartData.scatter.theoretical), Math.max(...chartData.scatter.theoretical)],
+                y: [Math.min(...chartData.scatter.theoretical), Math.max(...chartData.scatter.theoretical)],
+                mode: 'lines',
+                type: 'scatter',
+                line: { color: '#dc3545', dash: 'dash' },
+                name: 'Perfect Fit'
+            };
+            
+            Plotly.newPlot('scatter-plot', [scatterTrace, perfectLine], {
+                title: 'Theoretical vs Market Prices',
+                xaxis: { title: 'Theoretical Price (₹)' },
+                yaxis: { title: 'Market Price (₹)' },
+                showlegend: true
+            });
+        }
+        
+        // Error Distribution
+        if (chartData.error_dist) {
+            const errorTrace = {
+                x: chartData.error_dist,
+                type: 'histogram',
+                nbinsx: 30,
+                marker: { color: '#28a745', opacity: 0.7 }
+            };
+            
+            Plotly.newPlot('error-distribution', [errorTrace], {
+                title: 'Error Distribution',
+                xaxis: { title: 'Pricing Error (%)' },
+                yaxis: { title: 'Frequency' }
+            });
+        }
+        
+        // Moneyness Bias
+        if (chartData.moneyness_bias) {
+            const moneynessTrace = {
+                x: chartData.moneyness_bias.categories,
+                y: chartData.moneyness_bias.values,
+                type: 'bar',
+                marker: {
+                    color: chartData.moneyness_bias.values.map(v => v > 0 ? '#dc3545' : '#28a745')
+                }
+            };
+            
+            Plotly.newPlot('moneyness-bias', [moneynessTrace], {
+                title: 'Bias by Moneyness',
+                xaxis: { title: 'Moneyness Category' },
+                yaxis: { title: 'Average Bias (%)' }
+            });
+        }
+        
+        
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+        
+    </script>
+</body>
+</html>

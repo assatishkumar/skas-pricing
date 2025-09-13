@@ -1,0 +1,150 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nse-options-pricing"
+version = "1.0.0"
+authors = [
+    {name = "NSE Options Pricing Contributors", email = "noreply@example.com"},
+]
+description = "A comprehensive Python library for NSE options pricing using Black-Scholes model with real-time data"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+keywords = ["options", "pricing", "black-scholes", "nse", "finance", "trading", "volatility"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "jugaad-data>=0.27",
+    "numpy>=1.21.0",
+    "pandas>=1.3.0",
+    "scipy>=1.7.0",
+    "python-dateutil>=2.8.0",
+    "requests>=2.25.0",
+    "duckdb>=0.9.0",
+    "pyarrow>=10.0.0",
+]
+
+[project.optional-dependencies]
+visualization = [
+    "matplotlib>=3.3.0",
+    "seaborn>=0.11.0",
+]
+advanced = [
+    "arch>=5.0.0",  # For GARCH volatility models
+]
+dev = [
+    "pytest>=6.0",
+    "pytest-cov>=2.0",
+    "black>=21.0",
+    "flake8>=3.8",
+    "mypy>=0.900",
+    "pre-commit>=2.0",
+]
+all = [
+    "nse-options-pricing[visualization,advanced,dev]"
+]
+
+[project.urls]
+Homepage = "https://github.com/your-username/nse-options-pricing"
+Documentation = "https://nse-options-pricing.readthedocs.io"
+Repository = "https://github.com/your-username/nse-options-pricing.git"
+Issues = "https://github.com/your-username/nse-options-pricing/issues"
+Changelog = "https://github.com/your-username/nse-options-pricing/blob/main/CHANGELOG.md"
+
+[project.scripts]
+nse-options = "nse_options.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nse_options*"]
+exclude = ["tests*", "examples*", "docs*"]
+
+[tool.setuptools.package-data]
+nse_options = ["py.typed"]
+
+# Testing configuration
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Coverage configuration
+[tool.coverage.run]
+source = ["nse_options"]
+omit = ["*/tests/*", "*/test_*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+# Black formatting
+[tool.black]
+line-length = 88
+target-version = ['py38']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# MyPy type checking
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = [
+    "jugaad_data.*",
+    "arch.*",
+    "matplotlib.*",
+    "seaborn.*",
+]
+ignore_missing_imports = true

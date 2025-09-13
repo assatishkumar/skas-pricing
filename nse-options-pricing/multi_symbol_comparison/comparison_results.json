@@ -1,0 +1,38 @@
+{
+  "config": {
+    "symbols": [
+      "NIFTY",
+      "ITC",
+      "BAJFINANCE"
+    ],
+    "start_date": "2025-07-05",
+    "end_date": "2025-08-27",
+    "frequency": "weekly",
+    "strike_range_percent": 15,
+    "strike_interval": 100,
+    "analysis_dates": []
+  },
+  "symbol_results": {
+    "NIFTY": {
+      "symbol": "NIFTY",
+      "comparison_data": "Empty DataFrame\nColumns: []\nIndex: []",
+      "summary_stats": {},
+      "error_analysis": {}
+    },
+    "ITC": {
+      "symbol": "ITC",
+      "comparison_data": "Empty DataFrame\nColumns: []\nIndex: []",
+      "summary_stats": {},
+      "error_analysis": {}
+    },
+    "BAJFINANCE": {
+      "symbol": "BAJFINANCE",
+      "comparison_data": "Empty DataFrame\nColumns: []\nIndex: []",
+      "summary_stats": {},
+      "error_analysis": {}
+    }
+  },
+  "aggregate_patterns": {},
+  "calibration_insights": {},
+  "performance_metrics": {}
+}
